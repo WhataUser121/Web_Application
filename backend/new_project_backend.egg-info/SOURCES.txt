@@ -1,0 +1,12 @@
+pyproject.toml
+app/__init__.py
+app/main.py
+app/api/__init__.py
+app/api/items.py
+app/schemas/__init__.py
+app/schemas/items.py
+new_project_backend.egg-info/PKG-INFO
+new_project_backend.egg-info/SOURCES.txt
+new_project_backend.egg-info/dependency_links.txt
+new_project_backend.egg-info/requires.txt
+new_project_backend.egg-info/top_level.txt
