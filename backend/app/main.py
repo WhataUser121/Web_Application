@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 
+from app.db import Base, engine
+from app import models  # noqa: F401
 from app.api.auth import router as auth_router
 from app.api.items import router as items_router
 
@@ -10,6 +12,11 @@ app = FastAPI(
 )
 app.include_router(items_router)
 app.include_router(auth_router)
+
+
+@app.on_event("startup")
+def create_tables() -> None:
+    Base.metadata.create_all(bind=engine)
 
 
 @app.get("/health", tags=["system"], operation_id="healthCheck")

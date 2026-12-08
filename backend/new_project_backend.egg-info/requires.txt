@@ -1,3 +1,7 @@
 fastapi<1.0,>=0.115
 pydantic<3.0,>=2.0
+email-validator<3.0,>=2.0
+sqlalchemy<3.0,>=2.0
+pyjwt<3.0,>=2.8
+bcrypt<5.0,>=4.0
 uvicorn[standard]<1.0,>=0.30

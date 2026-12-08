@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 dist/
 coverage/
+*.sqlite3

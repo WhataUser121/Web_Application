@@ -32,14 +32,16 @@ async function proxy(request: NextRequest, context: RouteContext) {
     headers.set("authorization", `Bearer ${accessToken}`);
   }
 
-  const response = await fetch(target, {
+  const requestInit: RequestInit & { duplex: "half" } = {
     method: request.method,
     headers,
     body: !["GET", "HEAD"].includes(request.method)
       ? request.body
       : undefined,
+    duplex: "half",
     redirect: "manual",
-  });
+  };
+  const response = await fetch(target, requestInit);
 
   return new NextResponse(response.body, {
     status: response.status,

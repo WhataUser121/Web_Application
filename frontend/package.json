@@ -6,7 +6,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "generate-api": "python ../backend/scripts/export_openapi.py && openapi-ts"
+    "generate-api": "..\\backend\\.venv\\Scripts\\python.exe ..\\backend\\scripts\\export_openapi.py && openapi-ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.0.0",
@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "0.80.0",
+    "autoprefixer": "^10.4.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
