@@ -1,8 +1,15 @@
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+
 from fastapi import FastAPI
 
 from app.db import Base, engine
 from app import models  # noqa: F401
 from app.api.auth import router as auth_router
+from app.api.books import router as books_router
 from app.api.items import router as items_router
 
 app = FastAPI(
@@ -12,6 +19,7 @@ app = FastAPI(
 )
 app.include_router(items_router)
 app.include_router(auth_router)
+app.include_router(books_router)
 
 
 @app.on_event("startup")

@@ -1,4 +1,3 @@
-import os
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
@@ -10,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.config import required_env
 from app.db import get_db
 from app.models import User
 from app.schemas.auth import (
@@ -22,7 +22,7 @@ from app.schemas.auth import (
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
-jwt_secret = os.getenv("JWT_SECRET_KEY", "development-only-change-this-secret")
+jwt_secret = required_env("JWT_SECRET_KEY") or "development-only-change-this-secret"
 
 
 def create_access_token(user: User) -> str:
