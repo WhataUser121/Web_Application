@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
+import { Search, Bell } from 'lucide-react';
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -10,22 +11,6 @@ import {
   getMeOptions,
   searchBooksOptions,
 } from "../../../client/@tanstack/react-query.gen";
-
-function SearchIcon() {
-  return (
-    <svg
-      className="h-6 w-6"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      aria-hidden="true"
-    >
-      <circle cx="10.8" cy="10.8" r="6.8" />
-      <path d="m16 16 5 5" />
-    </svg>
-  );
-}
 
 function Header() {
   return (
@@ -45,7 +30,7 @@ function Header() {
         <span>My</span>
       </nav>
       <div className="flex gap-5">
-        <SearchIcon />
+        <Search className="h-5 w-5" strokeWidth={2} />
         <svg
           className="h-6 w-6"
           viewBox="0 0 24 24"
@@ -99,7 +84,7 @@ export default function BooksPage() {
           onSubmit={submit}
           className="flex h-[57px] items-center gap-3 rounded-[7px] bg-white px-4 text-[#232323] shadow-[0_4px_14px_rgba(229,229,229,0.25)]"
         >
-          <SearchIcon />
+          <Search className="h-5 w-5" strokeWidth={2} />
           <input
             className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#8d8d8d]"
             placeholder="책 이름 검색"

@@ -105,6 +105,48 @@ export type LoginRequest = {
 };
 
 /**
+ * SaveUserBookRequest
+ */
+export type SaveUserBookRequest = {
+    /**
+     * Book Id
+     */
+    book_id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Author
+     */
+    author: string;
+    /**
+     * Publisher
+     */
+    publisher: string;
+    /**
+     * Cover
+     */
+    cover: string;
+    /**
+     * Book Introduction
+     */
+    book_introduction: string;
+    /**
+     * Star Score
+     */
+    star_score: number;
+    /**
+     * User Rating
+     */
+    user_rating?: number;
+    /**
+     * User Review
+     */
+    user_review?: string;
+};
+
+/**
  * SignupRequest
  */
 export type SignupRequest = {
@@ -138,6 +180,60 @@ export type TokenResponse = {
      * Token Type
      */
     token_type?: string;
+};
+
+/**
+ * UserBookResponse
+ */
+export type UserBookResponse = {
+    /**
+     * Book Id
+     */
+    book_id: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Author
+     */
+    author: string;
+    /**
+     * Publisher
+     */
+    publisher: string;
+    /**
+     * Cover
+     */
+    cover: string;
+    /**
+     * Book Introduction
+     */
+    book_introduction: string;
+    /**
+     * Star Score
+     */
+    star_score: number;
+    /**
+     * User Rating
+     */
+    user_rating?: number;
+    /**
+     * User Review
+     */
+    user_review?: string;
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * User Id
+     */
+    user_id: number;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -366,6 +462,78 @@ export type GetBookDetailResponses = {
 };
 
 export type GetBookDetailResponse = GetBookDetailResponses[keyof GetBookDetailResponses];
+
+export type ListUserBooksData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/my-books';
+};
+
+export type ListUserBooksResponses = {
+    /**
+     * Response Listuserbooks
+     * Successful Response
+     */
+    200: Array<UserBookResponse>;
+};
+
+export type ListUserBooksResponse = ListUserBooksResponses[keyof ListUserBooksResponses];
+
+export type SaveUserBookData = {
+    body: SaveUserBookRequest;
+    path?: never;
+    query?: never;
+    url: '/my-books';
+};
+
+export type SaveUserBookErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SaveUserBookError = SaveUserBookErrors[keyof SaveUserBookErrors];
+
+export type SaveUserBookResponses = {
+    /**
+     * Successful Response
+     */
+    201: UserBookResponse;
+};
+
+export type SaveUserBookResponse = SaveUserBookResponses[keyof SaveUserBookResponses];
+
+export type GetSavedUserBookData = {
+    body?: never;
+    path: {
+        /**
+         * Book Id
+         */
+        book_id: string;
+    };
+    query?: never;
+    url: '/my-books/{book_id}';
+};
+
+export type GetSavedUserBookErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetSavedUserBookError = GetSavedUserBookErrors[keyof GetSavedUserBookErrors];
+
+export type GetSavedUserBookResponses = {
+    /**
+     * Successful Response
+     */
+    200: UserBookResponse;
+};
+
+export type GetSavedUserBookResponse = GetSavedUserBookResponses[keyof GetSavedUserBookResponses];
 
 export type HealthCheckData = {
     body?: never;

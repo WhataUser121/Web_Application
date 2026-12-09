@@ -270,6 +270,129 @@
         }
       }
     },
+    "/my-books": {
+      "get": {
+        "tags": [
+          "my-books"
+        ],
+        "summary": "List User Books",
+        "operationId": "listUserBooks",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UserBookResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listuserbooks"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "my-books"
+        ],
+        "summary": "Save User Book",
+        "operationId": "saveUserBook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveUserBookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserBookResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/my-books/{book_id}": {
+      "get": {
+        "tags": [
+          "my-books"
+        ],
+        "summary": "Get Saved User Book",
+        "operationId": "getSavedUserBook",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "book_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "title": "Book Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserBookResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -444,6 +567,72 @@
         ],
         "title": "LoginRequest"
       },
+      "SaveUserBookRequest": {
+        "properties": {
+          "book_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Book Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "author": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Author"
+          },
+          "publisher": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Publisher"
+          },
+          "cover": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Cover"
+          },
+          "book_introduction": {
+            "type": "string",
+            "title": "Book Introduction"
+          },
+          "star_score": {
+            "type": "number",
+            "title": "Star Score"
+          },
+          "user_rating": {
+            "type": "number",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "User Rating",
+            "default": 0.0
+          },
+          "user_review": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "User Review",
+            "default": "\ub9ac\ubdf0 \uc5c6\uc74c"
+          }
+        },
+        "type": "object",
+        "required": [
+          "book_id",
+          "title",
+          "author",
+          "publisher",
+          "cover",
+          "book_introduction",
+          "star_score"
+        ],
+        "title": "SaveUserBookRequest"
+      },
       "SignupRequest": {
         "properties": {
           "name": {
@@ -495,6 +684,88 @@
           "access_token"
         ],
         "title": "TokenResponse"
+      },
+      "UserBookResponse": {
+        "properties": {
+          "book_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Book Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "author": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Author"
+          },
+          "publisher": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Publisher"
+          },
+          "cover": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Cover"
+          },
+          "book_introduction": {
+            "type": "string",
+            "title": "Book Introduction"
+          },
+          "star_score": {
+            "type": "number",
+            "title": "Star Score"
+          },
+          "user_rating": {
+            "type": "number",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "User Rating",
+            "default": 0.0
+          },
+          "user_review": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "User Review",
+            "default": "\ub9ac\ubdf0 \uc5c6\uc74c"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "integer",
+            "title": "User Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "book_id",
+          "title",
+          "author",
+          "publisher",
+          "cover",
+          "book_introduction",
+          "star_score",
+          "id",
+          "user_id",
+          "created_at"
+        ],
+        "title": "UserBookResponse"
       },
       "UserResponse": {
         "properties": {
