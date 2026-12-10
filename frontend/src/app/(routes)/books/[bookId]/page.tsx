@@ -2,9 +2,9 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { Search, Bell } from 'lucide-react';
+import { Search, Bell } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { BookLogo } from "../../../../components/auth-background";
 import {
@@ -13,6 +13,8 @@ import {
   getSavedUserBookQueryKey,
   saveUserBookMutation,
 } from "../../../../client/@tanstack/react-query.gen";
+
+const NO_REVIEW = "리뷰 없음";
 
 function Header() {
   return (
@@ -34,9 +36,17 @@ function Header() {
   );
 }
 
-function Star({ value, index }: { value: number; index: number }) {
+function Star({
+  value,
+  index,
+  idPrefix,
+}: {
+  value: number;
+  index: number;
+  idPrefix: string;
+}) {
   const fill = Math.max(0, Math.min(1, value - index));
-  const id = `star-${index}`;
+  const id = `star-${idPrefix}-${index}`;
   return (
     <svg className="h-8 w-8 shrink-0" viewBox="0 0 40 40" aria-hidden="true">
       <defs>
@@ -74,6 +84,7 @@ function Stars({
   onChange?: (value: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const idPrefix = useId().replace(/:/g, "");
   function setFromPointer(clientX: number) {
     if (!ref.current || !onChange) return;
     const { left, width } = ref.current.getBoundingClientRect();
@@ -84,7 +95,7 @@ function Stars({
   return (
     <div
       ref={ref}
-      className={`flex gap-1 ${interactive ? "touch-none cursor-pointer" : ""}`}
+      className={`select-none flex gap-1 ${interactive ? "touch-none cursor-pointer" : ""}`}
       onPointerDown={(event) => {
         if (interactive) {
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -98,9 +109,25 @@ function Stars({
         )
           setFromPointer(event.clientX);
       }}
+      onPointerUp={(event) => {
+        if (
+          interactive &&
+          event.currentTarget.hasPointerCapture(event.pointerId)
+        ) {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+      }}
+      onPointerCancel={(event) => {
+        if (
+          interactive &&
+          event.currentTarget.hasPointerCapture(event.pointerId)
+        ) {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+      }}
     >
       {[0, 1, 2, 3, 4].map((index) => (
-        <Star key={index} value={value} index={index} />
+        <Star key={index} value={value} index={index} idPrefix={idPrefix} />
       ))}
     </div>
   );
@@ -196,6 +223,210 @@ function ReviewBox({
   );
 }
 
+function ControlledReviewBox({
+  review,
+  savedReview,
+  mode,
+  onChange,
+  onModeChange,
+  onCommit,
+}: {
+  review: string;
+  savedReview: string;
+  mode: "empty" | "edit" | "view";
+  onChange: (value: string) => void;
+  onModeChange: (mode: "empty" | "edit" | "view") => void;
+  onCommit: (review: string) => void;
+}) {
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (mode === "edit" && textarea.current) {
+      textarea.current.style.height = "auto";
+      textarea.current.style.height = `${Math.max(192, textarea.current.scrollHeight)}px`;
+    }
+  }, [mode, review]);
+  if (mode === "empty")
+    return (
+      <section className="flex h-[192px] w-full flex-col items-center justify-center rounded-[10px] bg-white text-sm text-[#212121] shadow-[0_4px_35px_rgba(121,209,213,0.45)]">
+        <p>아직 등록된 리뷰가 없습니다 !</p>
+        <button
+          className="mt-3 text-[11px] font-bold text-[#274FC7] underline"
+          onClick={() => onModeChange("edit")}
+        >
+          리뷰 등록하기
+        </button>
+      </section>
+    );
+  if (mode === "edit")
+    return (
+      <section className="w-full rounded-[10px] bg-white p-5 text-[#212121] shadow-[0_4px_35px_rgba(121,209,213,0.45)]">
+        <textarea
+          ref={textarea}
+          maxLength={2000}
+          autoFocus
+          className="min-h-[152px] w-full bg-white resize-none outline-none"
+          value={review === NO_REVIEW ? "" : review}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        <div className="flex justify-end gap-4 text-[11px] font-bold text-[#274FC7]">
+          <span>{review === NO_REVIEW ? 0 : review.length} / 2,000</span>
+          <button
+            className="underline"
+            onClick={() => {
+              const committed = review.trim() || NO_REVIEW;
+              onChange(committed);
+              onModeChange(committed === NO_REVIEW ? "empty" : "view");
+              onCommit(committed);
+            }}
+          >
+            등록완료
+          </button>
+          <button
+            className="underline"
+            onClick={() => {
+              onChange(savedReview);
+              onModeChange(savedReview === NO_REVIEW ? "empty" : "view");
+            }}
+          >
+            취소
+          </button>
+        </div>
+      </section>
+    );
+  return (
+    <section
+      className={`relative w-full rounded-[10px] bg-white p-5 text-sm text-[#212121] shadow-[0_4px_35px_rgba(121,209,213,0.45)] ${review.length > 350 ? "h-[192px] overflow-hidden" : "min-h-[192px]"}`}
+    >
+      <p className="whitespace-pre-wrap">{review}</p>
+      {review.length > 350 && (
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent pt-10 text-center">
+          <button
+            className="text-[11px] font-bold text-[#274FC7] underline"
+            onClick={(event) => {
+              event.currentTarget.parentElement?.parentElement?.classList.remove(
+                "h-[192px]",
+                "overflow-hidden",
+              );
+            }}
+          >
+            더보기
+          </button>
+        </div>
+      )}
+      <button
+        className="absolute bottom-5 right-5 text-[11px] font-bold text-[#274FC7] underline"
+        onClick={() => onModeChange("edit")}
+      >
+        수정하기
+      </button>
+    </section>
+  );
+}
+
+function ControlledReviewBoxV2({
+  review,
+  savedReview,
+  mode,
+  onChange,
+  onModeChange,
+  onCommit,
+}: {
+  review: string;
+  savedReview: string;
+  mode: "empty" | "edit" | "view";
+  onChange: (value: string) => void;
+  onModeChange: (mode: "empty" | "edit" | "view") => void;
+  onCommit: (review: string) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (mode === "edit" && textarea.current) {
+      textarea.current.style.height = "auto";
+      textarea.current.style.height = `${Math.max(192, textarea.current.scrollHeight)}px`;
+    }
+  }, [mode, review]);
+  if (mode === "empty")
+    return (
+      <section className="flex h-[192px] w-full flex-col items-center justify-center rounded-[10px] bg-white text-sm text-[#212121] shadow-[0_4px_35px_rgba(121,209,213,0.45)]">
+        <p>아직 등록된 리뷰가 없습니다 !</p>
+        <button
+          className="mt-3 text-[11px] font-bold text-[#274FC7] underline"
+          onClick={() => onModeChange("edit")}
+        >
+          리뷰 등록하기
+        </button>
+      </section>
+    );
+  if (mode === "edit")
+    return (
+      <section className="w-full rounded-[10px] bg-white p-5 text-[#212121] shadow-[0_4px_35px_rgba(121,209,213,0.45)]">
+        <textarea
+          ref={textarea}
+          maxLength={2000}
+          autoFocus
+          className="min-h-[152px] w-full bg-white resize-none outline-none"
+          value={review === NO_REVIEW ? "" : review}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        <div className="flex justify-end gap-4 text-[11px] font-bold text-[#274FC7]">
+          <span>{review === NO_REVIEW ? 0 : review.length} / 2,000</span>
+          <button
+            className="underline"
+            onClick={() => {
+              const committed = review.trim() || NO_REVIEW;
+              onChange(committed);
+              onModeChange(committed === NO_REVIEW ? "empty" : "view");
+              onCommit(committed);
+            }}
+          >
+            등록완료
+          </button>
+          <button
+            className="underline"
+            onClick={() => {
+              onChange(savedReview);
+              onModeChange(savedReview === NO_REVIEW ? "empty" : "view");
+            }}
+          >
+            취소
+          </button>
+        </div>
+      </section>
+    );
+  return (
+    <section
+      className={`relative w-full rounded-[10px] bg-white p-5 text-sm text-[#212121] shadow-[0_4px_35px_rgba(121,209,213,0.45)] ${expanded || review.length <= 350 ? "min-h-[192px]" : "h-[192px] overflow-hidden"}`}
+    >
+      <p className="whitespace-pre-wrap">{review}</p>
+      {!expanded && review.length > 350 && (
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent pt-10 text-center">
+          <button
+            className="text-[11px] font-bold text-[#274FC7] underline"
+            onClick={() => setExpanded(true)}
+          >
+            더보기
+          </button>
+        </div>
+      )}
+      {expanded && review.length > 350 && (
+        <button
+          className="absolute bottom-5 left-5 text-[11px] font-bold text-[#274FC7] underline"
+          onClick={() => setExpanded(false)}
+        >
+          접기
+        </button>
+      )}
+      <button
+        className="absolute bottom-5 right-5 text-[11px] font-bold text-[#274FC7] underline"
+        onClick={() => onModeChange("edit")}
+      >
+        수정하기
+      </button>
+    </section>
+  );
+}
+
 export default function BookDetailPage() {
   const { bookId } = useParams<{ bookId: string }>();
   const queryClient = useQueryClient();
@@ -205,6 +436,10 @@ export default function BookDetailPage() {
     retry: false,
   });
   const [rating, setRating] = useState(0);
+  const [savedReview, setSavedReview] = useState(NO_REVIEW);
+  const [reviewMode, setReviewMode] = useState<"empty" | "edit" | "view">(
+    "empty",
+  );
   const [review, setReview] = useState("리뷰 없음");
   const [message, setMessage] = useState("");
   useEffect(() => {
@@ -212,6 +447,12 @@ export default function BookDetailPage() {
       setRating(saved.data.user_rating ?? 0);
       setReview(saved.data.user_review ?? "리뷰 없음");
     }
+  }, [saved.data]);
+  useEffect(() => {
+    const loadedReview = saved.data?.user_review || NO_REVIEW;
+    setSavedReview(loadedReview);
+    setReview(loadedReview);
+    setReviewMode(loadedReview === NO_REVIEW ? "empty" : "view");
   }, [saved.data]);
   const save = useMutation({
     ...saveUserBookMutation(),
@@ -223,8 +464,13 @@ export default function BookDetailPage() {
         getSavedUserBookQueryKey({ path: { book_id: bookId } }),
         data,
       );
+      queryClient.invalidateQueries({
+        queryKey: getSavedUserBookOptions({ path: { book_id: bookId } })
+          .queryKey,
+      });
     },
   });
+  const isSavedInDb = Boolean(saved.data) || save.isSuccess;
   const book = detail.data;
   const communityRating = book
     ? Math.round(
@@ -293,11 +539,35 @@ export default function BookDetailPage() {
             </div>
             <div className="mt-7 w-full">
               <h2 className="mb-2 text-lg font-bold">Your Review</h2>
-              <ReviewBox review={review} onChange={setReview} />
+              <ControlledReviewBoxV2
+                review={review}
+                savedReview={savedReview}
+                mode={reviewMode}
+                onChange={setReview}
+                onModeChange={setReviewMode}
+                onCommit={(committed) => {
+                  setSavedReview(committed);
+                  if (saved.data) {
+                    save.mutate({
+                      body: {
+                        book_id: book.book_id,
+                        title: book.title,
+                        author: book.author,
+                        publisher: book.publisher,
+                        cover: book.cover,
+                        book_introduction: book.book_introduction,
+                        star_score: book.star_score,
+                        user_rating: rating,
+                        user_review: committed,
+                      },
+                    });
+                  }
+                }}
+              />
             </div>
             <button
               disabled={save.isPending}
-              className="mt-7 h-[36px] rounded-[6px] bg-[#274FC7] px-6 text-sm font-semibold text-white disabled:opacity-60"
+              className="mt-7 inline-flex h-[36px] w-fit items-center justify-center whitespace-nowrap rounded-[6px] bg-[#274FC7] px-6 text-sm font-semibold text-white disabled:opacity-60"
               onClick={() =>
                 save.mutate({
                   body: {
@@ -316,8 +586,8 @@ export default function BookDetailPage() {
             >
               {save.isPending
                 ? "저장 중..."
-                : message
-                  ? "DB에 저장됨 (업데이트 가능)"
+                : isSavedInDb
+                  ? "이미 DB에 담겨있습니다"
                   : "DB에 담기"}
             </button>
             {message && (
